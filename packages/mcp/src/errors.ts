@@ -1,5 +1,6 @@
 import {
   type ExistingNoteSummary,
+  type Logger,
   NoteExistsError,
   type QmdError,
   QmdProtocolError,
@@ -97,9 +98,19 @@ export function mapQmdError(err: QmdError): CallToolResult {
   return toMcpError(`QMD error: ${err.message}`);
 }
 
-/** Maps an unexpected failure into a generic internal error result. */
-export function mapUnknownError(err: unknown): CallToolResult {
+/**
+ * Maps an unexpected failure into a generic internal error result.
+ *
+ * The diagnostic line goes through the injected logger when one is available
+ * (the default sink is stderr); without one it falls back to a raw stderr
+ * write. Either way stdout stays reserved for JSON-RPC frames.
+ */
+export function mapUnknownError(err: unknown, logger?: Logger): CallToolResult {
   const message = err instanceof Error ? err.message : String(err);
-  process.stderr.write(`[mcp] internal error: ${message}\n`);
+  if (logger) {
+    logger.error(`[mcp] internal error: ${message}`);
+  } else {
+    process.stderr.write(`[mcp] internal error: ${message}\n`);
+  }
   return toMcpError("Internal error");
 }
