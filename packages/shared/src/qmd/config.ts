@@ -8,6 +8,8 @@
  * Write API's required `AMS_VAULT_PATH`.
  */
 
+import { normalizeUrl } from "../env.js";
+
 /** Default daemon address. Matches `qmd mcp --http`'s `localhost:8181`. */
 export const DEFAULT_QMD_URL = "http://localhost:8181";
 
@@ -18,11 +20,6 @@ export const QMD_URL_ENV = "AMS_QMD_URL";
 export interface QmdConfig {
   /** Base URL of the QMD daemon, with no trailing slash. */
   url: string;
-}
-
-/** Trims a trailing slash so callers can concatenate `/mcp` safely. */
-function normalizeUrl(raw: string): string {
-  return raw.trim().replace(/\/+$/, "");
 }
 
 /**

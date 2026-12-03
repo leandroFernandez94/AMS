@@ -23,6 +23,7 @@
  * a timeout is surfaced as `QmdUnavailableError` so callers can degrade
  * gracefully instead of crashing.
  */
+import { normalizeUrl } from "../env.js";
 import { QmdProtocolError, QmdUnavailableError } from "./errors.js";
 
 /** JSON-RPC 2.0 request envelope. */
@@ -73,7 +74,7 @@ export interface FetchTransportOptions {
  * become `QmdProtocolError`.
  */
 export function createFetchTransport(opts: FetchTransportOptions): JsonRpcTransport {
-  const url = `${opts.baseUrl.replace(/\/+$/, "")}${MCP_PATH}`;
+  const url = `${normalizeUrl(opts.baseUrl)}${MCP_PATH}`;
   const timeoutMs = opts.timeoutMs ?? 30_000;
 
   let sessionId: string | undefined;

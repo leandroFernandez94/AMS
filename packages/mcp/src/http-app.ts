@@ -12,6 +12,7 @@
  * JWTs alongside the static token, and RFC 9728 protected-resource metadata
  * is served for OAuth-capable clients to discover.
  */
+import { normalizeUrl } from "@ams/shared";
 import { WebStandardStreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js";
 import { Hono } from "hono";
 import { bearerAuth } from "hono/bearer-auth";
@@ -115,9 +116,7 @@ function createMcpAuth(options: HttpAppOptions): ReturnType<typeof bearerAuth> {
   const resourceMetadata = `${oauth.publicUrl}${PRM_PATH}`;
   // Built once per app: jose caches the fetched JWKS (10 min) and refreshes
   // on key rotation, so requests normally verify without network I/O.
-  const jwks = createRemoteJWKSet(
-    new URL(`${oauth.issuer.replace(/\/+$/, "")}/.well-known/jwks.json`),
-  );
+  const jwks = createRemoteJWKSet(new URL(`${normalizeUrl(oauth.issuer)}/.well-known/jwks.json`));
 
   return bearerAuth({
     verifyToken: async (presented) => {
