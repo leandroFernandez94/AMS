@@ -2,12 +2,11 @@ import { existsSync } from "node:fs";
 import { mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { type Note, notePath, parseNote } from "@ams/shared";
+import { createLogger, type Note, notePath, parseNote } from "@ams/shared";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import {
   type AppDeps,
   createApp,
-  createLogger,
   DirtyStore,
   type UpsertResult,
   Vault,

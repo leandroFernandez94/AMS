@@ -1,9 +1,10 @@
-import { type Logger, newRequestId, type UpsertResponse, WriteApiError } from "@ams/shared";
+import { type Logger, type UpsertResponse, WriteApiError } from "@ams/shared";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { z } from "zod";
 import { mapUnknownError, mapWriteApiClientError, toMcpText } from "../errors.js";
 import { resolveWriteApiClient, type WriteApiDeps } from "../write-api.js";
+import { runTool } from "./tool-runner.js";
 
 /** Collaborators needed by the `record_note` tool. */
 export interface RecordNoteDeps extends WriteApiDeps {
@@ -61,42 +62,21 @@ export function registerRecordNote(server: McpServer, deps: RecordNoteDeps): voi
         "overwrite: true.",
       inputSchema,
     },
-    async (args): Promise<CallToolResult> => {
-      const tool = "record_note";
-      const requestId = newRequestId();
-      const startedAt = Date.now();
-      // Keys only — argument VALUES must never reach the logs.
-      deps.logger.info("tool:invoke:start", { tool, requestId, argsKeys: Object.keys(args) });
-      const run = async (): Promise<CallToolResult> => {
-        try {
+    async (args): Promise<CallToolResult> =>
+      runTool(
+        "record_note",
+        deps,
+        args,
+        async (requestId) => {
           const client = resolveWriteApiClient(deps);
           const result = await client.recordNote(args, { requestId });
           return toMcpText(formatUpsert(result));
-        } catch (err) {
+        },
+        (err) => {
           if (err instanceof WriteApiError) return mapWriteApiClientError(err);
-          return mapUnknownError(err);
-        }
-      };
-      try {
-        const result = await run();
-        const durationMs = Date.now() - startedAt;
-        if (result.isError) {
-          deps.logger.error("tool:invoke:failed", { tool, requestId, ok: false, durationMs });
-        } else {
-          deps.logger.info("tool:invoke:done", { tool, requestId, ok: true, durationMs });
-        }
-        return result;
-      } catch (error) {
-        deps.logger.error("tool:invoke:failed", {
-          tool,
-          requestId,
-          ok: false,
-          durationMs: Date.now() - startedAt,
-          error: String(error),
-        });
-        throw error;
-      }
-    },
+          return mapUnknownError(err, deps.logger);
+        },
+      ),
   );
 }
 

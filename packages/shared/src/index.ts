@@ -20,6 +20,7 @@ export {
   type ValidationErrorIssue,
   ValidationErrorIssueSchema,
 } from "./api-contracts.js";
+export { type ConfigErrorConstructor, normalizeUrl, resolveNumber } from "./env.js";
 export { createLogger, type LogEntry, type Logger, type LogLevel } from "./logger.js";
 export {
   buildNote,

@@ -13,14 +13,10 @@
  * because the config is shared with the stdio binary; only the HTTP
  * entrypoint enforces them.
  */
-import { DEFAULT_QMD_URL, loadQmdConfig, QMD_URL_ENV } from "@ams/shared";
+import { loadQmdConfig, normalizeUrl, resolveNumber } from "@ams/shared";
 
 /** Environment variable name for the Write API URL. */
 export const API_URL_ENV = "AMS_API_URL";
-
-// Canonical QMD constants live in @ams/shared; re-exported here so existing
-// imports of this module keep resolving.
-export { DEFAULT_QMD_URL, QMD_URL_ENV };
 
 /** Environment variable name for the HTTP listener port. */
 export const MCP_PORT_ENV = "AMS_MCP_PORT";
@@ -109,11 +105,6 @@ export interface McpConfig {
   rateLimitPerMinute: number;
 }
 
-/** Removes a trailing slash so callers can append paths safely. */
-function normalizeUrl(raw: string): string {
-  return raw.trim().replace(/\/+$/, "");
-}
-
 /**
  * Parses `raw` as an HTTPS URL without query or fragment.
  *
@@ -168,16 +159,6 @@ export function resolveOAuthConfig(raw: McpOAuthEnv): McpOAuthConfig | null {
   return { issuer: raw.issuer, audience: raw.audience, publicUrl: raw.publicUrl };
 }
 
-/** Validates a numeric env override, falling back to a default (api/config style). */
-function resolveNumber(raw: string | undefined, field: string, defaultValue: number): number {
-  if (raw === undefined || raw === "") return defaultValue;
-  const parsed = Number(raw);
-  if (!Number.isFinite(parsed) || parsed < 0) {
-    throw new ConfigError(`${field} must be a non-negative number, got: ${raw}`);
-  }
-  return parsed;
-}
-
 /**
  * Validates the rate limit. Unlike the port, a fractional request count is
  * meaningless, so non-integers are rejected next to negatives.
@@ -205,7 +186,9 @@ export function getConfig(env: Record<string, string | undefined> = process.env)
   return {
     apiUrl: apiUrl ? normalizeUrl(apiUrl) : "",
     qmdUrl: loadQmdConfig(env).url,
-    port: resolveNumber(env[MCP_PORT_ENV], MCP_PORT_ENV, DEFAULT_MCP_PORT),
+    // resolveNumber is parameterized with this package's ConfigError so
+    // thrown instances keep their instanceof identity for callers and tests.
+    port: resolveNumber(env[MCP_PORT_ENV], MCP_PORT_ENV, DEFAULT_MCP_PORT, ConfigError),
     host: host || DEFAULT_MCP_HOST,
     token: token ?? "",
     oauth: {

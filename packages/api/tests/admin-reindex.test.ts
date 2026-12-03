@@ -1,8 +1,9 @@
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { createLogger } from "@ams/shared";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { createApp, createLogger, DirtyStore, Vault } from "../src/index.js";
+import { createApp, DirtyStore, Vault } from "../src/index.js";
 import type { Reindexer, ReindexResult, TickResult } from "../src/indexing/index.js";
 import { IndexScheduler } from "../src/indexing/scheduler.js";
 

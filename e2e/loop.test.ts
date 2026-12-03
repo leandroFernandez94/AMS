@@ -3,8 +3,7 @@ import { mkdtemp, readFile, rm } from "node:fs/promises";
 import { createServer } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { QmdClient } from "@ams/api";
-import { parseNote } from "@ams/shared";
+import { parseNote, QmdClient } from "@ams/shared";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import {
   assertNoSurvivors,

@@ -11,6 +11,8 @@
  *  - AMS_LOCK_TTL_MS  (optional, default 5000) write-lock timeout in millis.
  */
 
+import { resolveNumber } from "@ams/shared";
+
 /** Resolved, validated configuration consumed by the rest of the package. */
 export interface ApiConfig {
   /** Absolute path to the vault root directory. */
@@ -32,15 +34,6 @@ export class ConfigError extends Error {
   }
 }
 
-function resolveNumber(raw: string | undefined, field: string, defaultValue: number): number {
-  if (raw === undefined || raw === "") return defaultValue;
-  const parsed = Number(raw);
-  if (!Number.isFinite(parsed) || parsed < 0) {
-    throw new ConfigError(`${field} must be a non-negative number, got: ${raw}`);
-  }
-  return parsed;
-}
-
 /**
  * Loads and validates configuration from an environment map.
  *
@@ -54,7 +47,14 @@ export function loadConfig(env: Record<string, string | undefined> = process.env
   }
   return {
     vaultPath,
-    port: resolveNumber(env.AMS_API_PORT, "AMS_API_PORT", DEFAULT_PORT),
-    lockTtlMs: resolveNumber(env.AMS_LOCK_TTL_MS, "AMS_LOCK_TTL_MS", DEFAULT_LOCK_TTL_MS),
+    // The shared resolver is parameterized with this package's ConfigError so
+    // thrown instances keep their instanceof identity for callers and tests.
+    port: resolveNumber(env.AMS_API_PORT, "AMS_API_PORT", DEFAULT_PORT, ConfigError),
+    lockTtlMs: resolveNumber(
+      env.AMS_LOCK_TTL_MS,
+      "AMS_LOCK_TTL_MS",
+      DEFAULT_LOCK_TTL_MS,
+      ConfigError,
+    ),
   };
 }

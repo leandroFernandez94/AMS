@@ -5,17 +5,9 @@ import { createServer as createNetServer } from "node:net";
 import { homedir, tmpdir } from "node:os";
 import { join } from "node:path";
 import { promisify } from "node:util";
-import {
-  CliReindexer,
-  createApp,
-  createLogger,
-  DirtyStore,
-  IndexScheduler,
-  QmdClient,
-  Vault,
-  WriteLock,
-} from "@ams/api";
+import { CliReindexer, createApp, DirtyStore, IndexScheduler, Vault, WriteLock } from "@ams/api";
 import { createServer as createMcpServer } from "@ams/mcp";
+import { createLogger, QmdClient } from "@ams/shared";
 import { type ServerType, serve } from "@hono/node-server";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
