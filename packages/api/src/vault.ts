@@ -44,11 +44,6 @@ export interface TopicKeyMatch {
 export class Vault {
   constructor(private readonly root: string) {}
 
-  /** Absolute path for a note given its type and id. */
-  resolvePath(id: string, type: string): string {
-    return join(this.root, notePath(id, type));
-  }
-
   /**
    * Idempotently persists `note` at its canonical path.
    *
@@ -67,17 +62,6 @@ export class Vault {
     await mkdir(dirname(absPath), { recursive: true });
     await this.writeAtomic(absPath, serializeNote(note));
     return { id: note.frontmatter.id, path: relPath, created };
-  }
-
-  /** Reads and parses a note by its canonical id and type (or null if absent). */
-  async readNote(id: string, type: string): Promise<Note | null> {
-    const relPath = notePath(id, type);
-    try {
-      const source = await readFile(join(this.root, relPath), "utf8");
-      return parseNote(source);
-    } catch {
-      return null;
-    }
   }
 
   /**

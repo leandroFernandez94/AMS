@@ -2,15 +2,9 @@ import { existsSync } from "node:fs";
 import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { createLogger } from "@ams/shared";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import {
-  type AppDeps,
-  createApp,
-  createLogger,
-  DirtyStore,
-  Vault,
-  WriteLock,
-} from "../src/index.js";
+import { type AppDeps, createApp, DirtyStore, Vault, WriteLock } from "../src/index.js";
 import { IndexScheduler, type Reindexer, type ReindexResult } from "../src/indexing/index.js";
 
 // ---------------------------------------------------------------------------

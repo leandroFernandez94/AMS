@@ -24,7 +24,7 @@
  * whose `text` is the body and whose `uri` is the document path.
  */
 import { isNonEmpty } from "../util.js";
-import { DEFAULT_QMD_URL, loadQmdConfig } from "./config.js";
+import { loadQmdConfig } from "./config.js";
 import { QmdError, QmdToolError, QmdUnavailableError } from "./errors.js";
 import {
   createFetchTransport,
@@ -210,5 +210,3 @@ function parseContentJson(content: unknown): unknown {
     return null;
   }
 }
-
-export { DEFAULT_QMD_URL };

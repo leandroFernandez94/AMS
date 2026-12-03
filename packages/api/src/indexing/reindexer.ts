@@ -19,7 +19,7 @@ export interface ReindexResult {
   pending: number;
   /** First line of `qmd update`'s stdout summary, when available. */
   updateSummary?: string;
-  /** First line of `qmd embed`’s stdout summary, when available. */
+  /** First line of `qmd embed`'s stdout summary, when available. */
   embedSummary?: string;
 }
 
